@@ -86,6 +86,12 @@ for (const file of iconFiles) {
   if (existsSync(file)) copyFileSync(file, `dist/${file}`);
 }
 
+// SEO files: robots.txt and sitemap.xml must be part of the production output.
+for (const file of ['robots.txt', 'sitemap.xml']) {
+  if (existsSync(file)) copyFileSync(file, `dist/${file}`);
+  else console.warn(`[build] ${file} not found in the repository root, so it is not in dist/.`);
+}
+
 // Keep the existing Google Search Console verification-file behavior unchanged.
 for (const file of readdirSync('.')) {
   if (/^google[0-9a-f]+\.html$/.test(file)) copyFileSync(file, `dist/${file}`);
