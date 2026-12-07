@@ -13,17 +13,22 @@ if (key && (/^sb_secret_/.test(key) || jwtRole(key) === 'service_role'))
   fail('SUPABASE_ANON_KEY looks like a SECRET / service_role key. Use only the public publishable or anon key.');
 if (url && !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))
   fail('SUPABASE_URL must look like https://<project-ref>.supabase.co');
-if (!url || !key) {
+// index.html may carry the public Supabase values itself; the variables are only needed while it still has the placeholders.
+const sourceHtml = readFileSync('index.html', 'utf8');
+const needsConfig = sourceHtml.includes('%%SUPABASE_URL%%');
+if ((!url || !key) && needsConfig) {
   if (production) fail('Set SUPABASE_URL and SUPABASE_ANON_KEY in Vercel (Settings > Environment Variables) for Production.');
   console.warn('[build] Supabase variables missing: the reviews section will show "not connected" mode.');
 }
 
-let html = readFileSync('index.html', 'utf8');
+let html = sourceHtml;
 
-if (url && key) {
-  if (!html.includes('%%SUPABASE_URL%%')) fail('index.html has no %%SUPABASE_URL%% placeholder.');
+if (url && key && needsConfig) {
   html = html.replaceAll('%%SUPABASE_URL%%', url).replaceAll('%%SUPABASE_ANON_KEY%%', key);
 }
+// Never publish a secret: reject service_role JWTs and sb_secret_ keys anywhere in the page.
+if (/sb_secret_[A-Za-z0-9_-]{20,}/.test(html)) fail('index.html contains an sb_secret_ key.');
+for (const token of html.match(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g) || []) if (jwtRole(token) === 'service_role') fail('index.html contains a service_role key.');
 
 // Validate every inline classic JavaScript block. External scripts, ES modules and
 // non-JavaScript data blocks (for example application/ld+json) are intentionally skipped.
@@ -97,4 +102,4 @@ for (const file of readdirSync('.')) {
   if (/^google[0-9a-f]+\.html$/.test(file)) copyFileSync(file, `dist/${file}`);
 }
 
-console.log('[build] dist/index.html written' + (url && key ? ' with Supabase configured' : ' (Supabase not configured)'));
+console.log('[build] dist/index.html written' + ((url && key) || !needsConfig ? ' with Supabase configured' : ' (Supabase not configured)'));
