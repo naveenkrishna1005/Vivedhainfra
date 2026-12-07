@@ -439,8 +439,8 @@ const VM={head:'Our purpose. *Our promise.*',
 const APPROVED_REVIEWS=[];
 /* LIVE REVIEWS with Supabase: run supabase-reviews.sql in your Supabase project, then paste the Project URL and the PUBLIC anon key here.
    Never paste the service_role key into a website. Leave empty to run without Supabase. */
-const SUPABASE={url:'%%SUPABASE_URL%%',anonKey:'%%SUPABASE_ANON_KEY%%'};
-/* the build step (build.mjs) fills these from the SUPABASE_URL and SUPABASE_ANON_KEY environment variables; the page refuses secret keys */
+const SUPABASE={url:'https://yjsheukujiarkbulopvr.supabase.co',anonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlqc2hldWt1amlhcmtidWxvcHZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MzM0MTcsImV4cCI6MjEwOTIwOTQxN30._vZUGnhMfkZlEqGmD3i-26QGQVepbD6tlnTr_esZXCo'};
+/* Public project URL and public anon key: safe in browsers and protected by Row Level Security. The page refuses secret keys. build.mjs can still fill these from environment variables if template placeholders are ever restored. */
 const sbReady=()=>/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE.url)&&SUPABASE.anonKey.length>20&&!/%%|^sb_secret_/.test(SUPABASE.anonKey);
 const AUTOPLAY_MS=5500;
 /* ================================================ */
